@@ -43,7 +43,7 @@ describe('WakeClient integration', () => {
 
     expect(
       screen.getByText(
-        'Automatic retries stopped after 90 seconds because the backend is still unavailable.',
+        'The backend is still not responding after 90 seconds. Retry below; it may recover shortly.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retry now' })).toHaveAttribute(
