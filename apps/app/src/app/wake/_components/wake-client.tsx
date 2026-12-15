@@ -12,13 +12,14 @@ const HEALTHCHECK_INTERVAL_MS = 3000;
 const HEALTHCHECK_TIMEOUT_MS = 3000;
 const STATUS_MESSAGE_DELAY_MS = 45000;
 const MAX_AUTO_RETRY_MS = 90000;
-const TIMED_OUT_MESSAGE = 'Camille is still unavailable. Please retry in a moment.';
+const TIMED_OUT_MESSAGE =
+  'The backend is still not responding after 90 seconds. Retry below; it may recover shortly.';
 
 function getHealthUrl() {
   if (publicEnv.apiOrigin) {
-    return `${publicEnv.apiOrigin}/health`;
+    return `${publicEnv.apiOrigin}/health/live`;
   }
-  return '/health';
+  return '/health/live';
 }
 
 async function isBackendHealthy(signal: AbortSignal) {
@@ -117,7 +118,7 @@ export function WakeClient({ nextPath, retryPath }: WakeClientProps) {
           return;
         }
 
-        setErrorMessage('Still starting. We will keep trying automatically.');
+        setErrorMessage('Could not reach the backend yet. We will keep checking automatically.');
         scheduleRetry();
       }
     }
@@ -139,10 +140,10 @@ export function WakeClient({ nextPath, retryPath }: WakeClientProps) {
   }, [nextPath, router]);
 
   const description = status === 'timed-out'
-    ? 'Automatic retries stopped after 90 seconds because the backend is still unavailable.'
+    ? 'The backend is still not responding after 90 seconds. Retry below; it may recover shortly.'
     : status === 'taking-longer'
-      ? 'This is taking longer than expected, but we are still checking automatically.'
-      : 'The backend server is starting. This usually takes 20 to 60 seconds.';
+      ? 'Still starting. Free-tier cold starts can take up to a minute, so thanks for your patience.'
+      : 'Backend runs on a free tier, first load may take ~1 min.';
 
   const isManualRetryAvailable = status === 'timed-out';
 

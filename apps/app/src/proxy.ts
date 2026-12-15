@@ -150,7 +150,7 @@ async function isApiHealthy(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(`${apiOrigin}/health`, {
+    const response = await fetch(`${apiOrigin}/health/live`, {
       headers: {
         accept: 'application/json',
         cookie: request.headers.get('cookie') ?? '',
