@@ -1043,6 +1043,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        HealthLiveResponseDto: {
+            /** @enum {string} */
+            status: "ok";
+            /** Format: date-time */
+            timestamp: string;
+        };
         HealthComponentResponseDto: {
             /** @enum {string} */
             status: "ok" | "error";
