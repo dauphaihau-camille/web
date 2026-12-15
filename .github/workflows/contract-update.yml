@@ -3,11 +3,15 @@ name: Contract update
 # Proposes a bump of the pinned `@dauphaihau-camille/api-spec` version after the
 # api repo publishes to GitHub Packages. Uses the repository token (no bot app):
 # the `contract` CI job already installs the package with the same credential.
+# A `repository_dispatch` (`api-spec-published`) from the api publish workflow
+# triggers it alongside the daily schedule and manual dispatch.
 # Never publishes, never merges, never touches the api repository.
 
 on:
   schedule:
     - cron: '17 4 * * *'
+  repository_dispatch:
+    types: [api-spec-published]
   workflow_dispatch:
 
 concurrency:
