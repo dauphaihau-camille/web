@@ -21,7 +21,8 @@
     "**/build/**",
     "out/**",
     "**/next-env.d.ts",
-    "packages/shared/src/api/generated/**"
+    "packages/shared/src/api/generated/**",
+    "**/.agents/**"
   ],
   "settings": {
     "react": {
