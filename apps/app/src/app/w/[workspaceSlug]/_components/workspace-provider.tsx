@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { createContext, useContext, useEffect } from 'react';
+import { createContext, use, useEffect } from 'react';
 
 import { markWorkspaceAsLastActive } from '@/domains/workspace-preference';
 
@@ -58,7 +58,7 @@ export function WorkspaceProvider({
 }
 
 export function useWorkspace() {
-  const value = useContext(WorkspaceContext);
+  const value = use(WorkspaceContext);
 
   if (!value) {
     throw new Error('useWorkspace must be used within WorkspaceProvider');
@@ -68,5 +68,5 @@ export function useWorkspace() {
 }
 
 export function useOptionalWorkspace() {
-  return useContext(WorkspaceContext);
+  return use(WorkspaceContext);
 }

@@ -17,28 +17,29 @@ import { useShareTab } from './_hooks/use-share-tab';
 import type { PublishTabContentProps } from './types';
 
 type SharePopoverContentProps = PublishTabContentProps & {
-  canManageAccess: boolean;
-  copyPublishedLinkShortcut: string;
   document: Document;
-  onCopyLink: () => void | Promise<void>;
   workspaceSlug: string;
+  onCopyLink: () => void | Promise<void>;
 };
 
 export function SharePopoverContent({
-  canManageAccess,
   copyPublishedLinkShortcut,
   document,
-  isArchived,
-  isPublished,
+  permissions,
+  publishState,
   workspaceSlug,
   onCopyLink,
-  ...publishProps
+  onCopyPublishedLink,
+  onPublish,
+  onRestore,
+  onUnpublish,
 }: SharePopoverContentProps) {
+  const isPublished = Boolean(document.published_document_id);
   const [tabValue, setTabValue] = useState(isPublished ? 'publish' : 'share');
   const shareTab = useShareTab({
-    canManageAccess,
+    canManageAccess: permissions.canManageAccess,
     document,
-    isArchived,
+    isArchived: publishState.status === 'archived',
     workspaceSlug,
   });
 
@@ -90,10 +91,13 @@ export function SharePopoverContent({
 
         <TabsContent value="publish" className="p-4 outline-none">
           <PublishTabContent
-            {...publishProps}
-            isArchived={isArchived}
-            isPublished={isPublished}
             copyPublishedLinkShortcut={copyPublishedLinkShortcut}
+            permissions={permissions}
+            publishState={publishState}
+            onCopyPublishedLink={onCopyPublishedLink}
+            onPublish={onPublish}
+            onRestore={onRestore}
+            onUnpublish={onUnpublish}
           />
         </TabsContent>
       </Tabs>

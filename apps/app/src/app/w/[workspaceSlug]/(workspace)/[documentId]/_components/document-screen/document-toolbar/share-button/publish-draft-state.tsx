@@ -2,12 +2,11 @@ import { Globe2Icon } from 'lucide-react';
 
 import { Button } from '@shared/components/ui/button';
 
-import type { ShareButtonProps } from './types';
-
-type PublishDraftStateProps = Pick<
-  ShareButtonProps,
-  'canEdit' | 'isPublishing' | 'onPublish'
->;
+type PublishDraftStateProps = {
+  canEdit: boolean;
+  isPublishing: boolean;
+  onPublish: () => void;
+};
 
 export function PublishDraftState({
   canEdit,

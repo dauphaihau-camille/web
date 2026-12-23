@@ -23,25 +23,20 @@ const inputVariants = cva(
 type InputProps = Omit<React.ComponentProps<'input'>, 'size'> &
   VariantProps<typeof inputVariants>;
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({
-    className, type, size = 'default', ...props 
-  }, ref) => {
-    return (
-      <input
-        ref={ref}
-        type={type}
-        data-slot="input"
-        className={cn(
-          inputVariants({ size }),
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
-
-Input.displayName = 'Input';
+function Input({
+  className, type, size = 'default', ...props
+}: InputProps) {
+  return (
+    <input
+      type={type}
+      data-slot="input"
+      className={cn(
+        inputVariants({ size }),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
 export { Input, inputVariants };

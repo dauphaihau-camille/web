@@ -45,7 +45,7 @@ export function WorkspaceScrollFade({
 }
 
 export function useWorkspaceScrollFadeTopOffset(topOffset: string, topInset = DEFAULT_TOP_INSET) {
-  const context = React.useContext(WorkspaceScrollFadeContext);
+  const context = React.use(WorkspaceScrollFadeContext);
 
   React.useEffect(() => {
     if (!context) {

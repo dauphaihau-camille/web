@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useMemo,
@@ -47,7 +47,7 @@ const WorkspaceAiChatDocumentContext =
   createContext<WorkspaceAiChatDocumentContextValue | null>(null);
 
 export function useWorkspaceAiChatDocument() {
-  return useContext(WorkspaceAiChatDocumentContext);
+  return use(WorkspaceAiChatDocumentContext);
 }
 
 type WorkspaceAiChatShellProps = {

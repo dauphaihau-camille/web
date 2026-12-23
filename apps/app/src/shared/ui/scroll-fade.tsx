@@ -11,6 +11,7 @@ export type ScrollFadeProps = React.HTMLAttributes<HTMLDivElement> & {
   fadeColor?: string;
   fadeSize?: string;
   topOffset?: string;
+  ref?: React.Ref<HTMLDivElement>;
 };
 
 function callHandler(
@@ -22,20 +23,18 @@ function callHandler(
   }
 }
 
-export const ScrollFade = React.forwardRef<HTMLDivElement, ScrollFadeProps>(function ScrollFadeComponent(
-  {
-    className,
-    direction = 'y',
-    fadeColor = 'var(--background)',
-    fadeSize = '1.75rem',
-    topOffset = '0px',
-    onScroll,
-    children,
-    style,
-    ...props
-  },
+export function ScrollFade({
+  className,
+  direction = 'y',
+  fadeColor = 'var(--background)',
+  fadeSize = '1.75rem',
+  topOffset = '0px',
+  onScroll,
+  children,
+  style,
   ref,
-) {
+  ...props
+}: ScrollFadeProps) {
   const internalRef = React.useRef<HTMLDivElement | null>(null);
   const [hasStartFade, setHasStartFade] = React.useState(false);
   const [hasEndFade, setHasEndFade] = React.useState(false);
@@ -162,4 +161,4 @@ export const ScrollFade = React.forwardRef<HTMLDivElement, ScrollFadeProps>(func
         : null}
     </div>
   );
-});
+}

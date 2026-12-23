@@ -7,6 +7,9 @@ import { hasMeaningfulContent } from '@shared/components/editor/has-meaningful-c
 
 import { DocumentBreadcrumb } from './document-breadcrumb';
 import { DocumentToolbar } from './document-toolbar/document-toolbar';
+import { buildPublishedDocumentUrl } from './document-toolbar/document-toolbar.utils';
+import { CollaboratorAvatarGroup } from './document-toolbar/collaborator-avatar-group';
+import type { PublishState } from './document-toolbar/types';
 import { useDocumentToolbar } from './document-toolbar/use-document-toolbar';
 import { ArchivedDocumentBar } from './archived-document-bar';
 import { PublishedDocumentBar } from './published-document-bar';
@@ -97,6 +100,24 @@ function DocumentScreenContent({
     isPublished: Boolean(documentToolbar.publishStatus?.published_document_id),
   });
 
+  const isPublished = Boolean(documentToolbar.publishStatus?.published_document_id);
+  const archiveState = isArchived
+    ? 'archived' as const
+    : documentToolbar.isArchiving
+      ? 'pending' as const
+      : 'idle' as const;
+  const duplicateState = documentToolbar.isDuplicating ? 'pending' as const : 'idle' as const;
+  const favoriteState = documentToolbar.isFavoriting ? 'pending' as const : 'idle' as const;
+  const publishState: PublishState = isArchived
+    ? { status: 'archived', isRestoring: documentToolbar.isRestoring }
+    : isPublished
+      ? {
+        status: 'live',
+        isUnpublishing: documentToolbar.isUnpublishing,
+        publicUrl: buildPublishedDocumentUrl(documentToolbar.publishStatus?.public_path),
+      }
+      : { status: 'draft', isPublishing: documentToolbar.isPublishing };
+
   const documentChromeOffset = fixedHeaderOffset > 0
     ? `calc(2.75rem + ${fixedHeaderOffset}px)`
     : '2.75rem';
@@ -152,15 +173,31 @@ function DocumentScreenContent({
           />
 
           <DocumentToolbar
-            canManageAccess={Boolean(document.access?.can_manage)}
-            canEdit={canEditDocument}
+            archiveCurrentDocument={documentToolbar.archiveCurrentDocument}
+            archiveState={archiveState}
+            collaborators={showCollaborators
+              ? <CollaboratorAvatarGroup document={document} />
+              : null}
+            copyLink={documentToolbar.copyLink}
+            copyPublishedLink={documentToolbar.copyPublishedLink}
             document={document}
-            isVisible={isChromeVisible}
-            showCollaborators={showCollaborators}
+            duplicateDocument={documentToolbar.duplicateDocument}
+            duplicateState={duplicateState}
+            favoriteState={favoriteState}
+            favoriteStatus={documentToolbar.favoriteStatus}
+            permissions={{
+              canEdit: canEditDocument,
+              canManageAccess: Boolean(document.access?.can_manage),
+            }}
+            publishCurrentDocument={documentToolbar.publishCurrentDocument}
+            publishState={publishState}
+            restoreCurrentDocument={documentToolbar.restoreCurrentDocument}
+            toggleFavorite={documentToolbar.toggleFavorite}
+            unpublishCurrentDocument={documentToolbar.unpublishCurrentDocument}
             updatedAt={displayUpdatedAt}
+            visibility={isChromeVisible ? 'visible' : 'hidden'}
             workspaceSlug={workspaceSlug}
             onShareOpenChange={setIsSharePopoverOpen}
-            {...documentToolbar}
           />
         </div>
       </div>
