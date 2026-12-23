@@ -24,7 +24,6 @@ import {
 } from '@shared/components/ui/tooltip';
 import { cn } from '@shared/lib/utils';
 
-import { buildPublishedDocumentUrl } from '../document-toolbar.utils';
 import { SharePopoverContent } from './share-popover-content';
 import type { ShareButtonProps } from './types';
 
@@ -48,15 +47,9 @@ function renderShareTriggerIcon(document: Document) {
 }
 
 export function ShareButton({
-  canManageAccess,
-  canEdit,
   document,
-  isArchived,
-  isPublished,
-  isPublishing,
-  isRestoring,
-  isUnpublishing,
-  publishedPath,
+  permissions,
+  publishState,
   triggerClassName,
   workspaceSlug,
   onCopyLink,
@@ -67,8 +60,7 @@ export function ShareButton({
   onUnpublish,
 }: ShareButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
-
-  const publicUrl = buildPublishedDocumentUrl(publishedPath);
+  const isPublished = Boolean(document.published_document_id);
 
   const handleOpenChange = useCallback((open: boolean) => {
     setIsOpen(open);
@@ -131,17 +123,11 @@ export function ShareButton({
         className="w-104 gap-0 overflow-hidden p-0"
       >
         <SharePopoverContent
-          canManageAccess={canManageAccess}
           document={document}
-          isArchived={isArchived}
+          permissions={permissions}
+          publishState={publishState}
           workspaceSlug={workspaceSlug}
           onCopyLink={onCopyLink}
-          canEdit={canEdit}
-          isPublished={isPublished}
-          isPublishing={isPublishing}
-          isRestoring={isRestoring}
-          isUnpublishing={isUnpublishing}
-          publicUrl={publicUrl}
           onCopyPublishedLink={onCopyPublishedLink}
           onPublish={onPublish}
           onRestore={onRestore}

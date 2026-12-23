@@ -169,17 +169,17 @@ vi.mock('./document-toolbar/use-document-toolbar', () => ({
 
 vi.mock('./document-toolbar/document-toolbar', () => ({
   DocumentToolbar: ({
-    isVisible = true,
+    visibility = 'visible',
     onShareOpenChange,
     updatedAt,
   }: {
-    isVisible?: boolean;
+    visibility?: 'visible' | 'hidden';
     onShareOpenChange?: (open: boolean) => void;
     updatedAt: string;
   }) => (
     <div
       data-testid="document-toolbar"
-      className={isVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}
+      className={visibility === 'visible' ? 'opacity-100' : 'pointer-events-none opacity-0'}
     >
       <span data-testid="toolbar-updated-at">{updatedAt}</span>
       <button type="button" onClick={() => onShareOpenChange?.(true)}>
