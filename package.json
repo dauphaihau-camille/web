@@ -41,7 +41,7 @@
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx}": [
-      "bunx oxlint --fix"
+      "bunx oxlint --fix --no-error-on-unmatched-pattern"
     ]
   },
   "dependencies": {
