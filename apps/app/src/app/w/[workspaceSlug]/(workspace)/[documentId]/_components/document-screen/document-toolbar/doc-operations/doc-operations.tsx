@@ -23,13 +23,13 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@shared/lib/utils';
 
+import type { DocumentArchiveState, DocumentPendingState } from '../types';
 import { RelativeTimeText } from './relative-time-text';
 
 type DocOperationsProps = {
+  archiveState: DocumentArchiveState;
   canEdit: boolean;
-  isArchiving: boolean;
-  isArchived?: boolean;
-  isDuplicating: boolean;
+  duplicateState: DocumentPendingState;
   updatedAt: string;
   onArchive: () => void;
   onCopyLink: () => void | Promise<void>;
@@ -37,15 +37,17 @@ type DocOperationsProps = {
 };
 
 export function DocOperations({
+  archiveState,
   canEdit,
-  isArchiving,
-  isArchived = false,
-  isDuplicating,
+  duplicateState,
   updatedAt,
   onArchive,
   onCopyLink,
   onDuplicate,
 }: DocOperationsProps) {
+  const isArchived = archiveState === 'archived';
+  const isArchiving = archiveState === 'pending';
+  const isDuplicating = duplicateState === 'pending';
   useEffect(() => {
     const handleDuplicateDocument = () => {
       if (!canEdit || isDuplicating) {

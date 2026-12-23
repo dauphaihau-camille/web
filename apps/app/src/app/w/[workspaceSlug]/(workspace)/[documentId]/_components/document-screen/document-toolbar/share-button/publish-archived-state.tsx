@@ -2,12 +2,11 @@ import { Globe2Icon } from 'lucide-react';
 
 import { Button } from '@shared/components/ui/button';
 
-import type { ShareButtonProps } from './types';
-
-type PublishArchivedStateProps = Pick<
-  ShareButtonProps,
-  'canEdit' | 'isRestoring' | 'onRestore'
->;
+type PublishArchivedStateProps = {
+  canEdit: boolean;
+  isRestoring: boolean;
+  onRestore: () => void;
+};
 
 export function PublishArchivedState({
   canEdit,
