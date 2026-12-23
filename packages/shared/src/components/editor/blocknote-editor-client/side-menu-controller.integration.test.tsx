@@ -69,7 +69,7 @@ vi.mock('@blocknote/react', async () => {
   }
 
   function MenuTrigger({ children }: { children: ReactNode }) {
-    const menu = React.useContext(MenuContext);
+    const menu = React.use(MenuContext);
 
     if (!React.isValidElement<{ onClick?: () => void }>(children)) {
       return children;
@@ -81,7 +81,7 @@ vi.mock('@blocknote/react', async () => {
   }
 
   function MenuDropdown({ children }: { children: ReactNode }) {
-    const menu = React.useContext(MenuContext);
+    const menu = React.use(MenuContext);
     return menu?.open ? <div role="menu">{children}</div> : null;
   }
 

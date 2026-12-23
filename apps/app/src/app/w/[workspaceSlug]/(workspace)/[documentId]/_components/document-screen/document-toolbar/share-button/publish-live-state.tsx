@@ -14,13 +14,13 @@ import {
   TooltipTrigger,
 } from '@shared/components/ui/tooltip';
 
-import type { PublishTabContentProps } from './types';
-
-type PublishLiveStateProps = Pick<
-  PublishTabContentProps,
-  'canEdit' | 'publicUrl' | 'isUnpublishing' | 'onCopyPublishedLink' | 'onUnpublish'
-> & {
+type PublishLiveStateProps = {
+  canEdit: boolean;
   copyPublishedLinkShortcut: string;
+  isUnpublishing: boolean;
+  publicUrl: string;
+  onCopyPublishedLink: () => void | Promise<void>;
+  onUnpublish: () => void;
 };
 
 export function PublishLiveState({

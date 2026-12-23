@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, Ref } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { LoadingIcon } from '@shared/components/loading-icon';
@@ -17,20 +17,20 @@ type CreateDocumentButtonProps = {
 } & Omit<
   ComponentPropsWithoutRef<typeof Button>,
   'aria-label' | 'children' | 'className' | 'disabled' | 'onClick'
->;
+> & {
+  ref?: Ref<HTMLButtonElement>;
+};
 
-export const CreateDocumentButton = forwardRef<
-  HTMLButtonElement,
-  CreateDocumentButtonProps
->(function CreateDocumentButtonImpl({
+export function CreateDocumentButton({
   ariaLabel,
   className,
   disabled,
   iconClassName,
   isPending = false,
   onClick,
+  ref,
   ...props
-}, ref) {
+}: CreateDocumentButtonProps) {
   return (
     <Button
       ref={ref}
@@ -55,4 +55,4 @@ export const CreateDocumentButton = forwardRef<
         )}
     </Button>
   );
-});
+}

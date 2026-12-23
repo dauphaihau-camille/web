@@ -136,14 +136,9 @@ function renderShareButton(
 
   return renderWithProviders(
     <ShareButton
-      canManageAccess
-      canEdit
       document={documentFixture}
-      isArchived={false}
-      isPublished={false}
-      isPublishing={false}
-      isRestoring={false}
-      isUnpublishing={false}
+      permissions={{ canEdit: true, canManageAccess: true }}
+      publishState={{ status: 'draft', isPublishing: false }}
       workspaceSlug="acme"
       onCopyLink={vi.fn()}
       onCopyPublishedLink={vi.fn()}
@@ -183,8 +178,16 @@ describe('ShareButton integration', () => {
     const onUnpublish = vi.fn();
 
     renderShareButton({
-      isPublished: true,
-      publishedPath: '/share/published-doc',
+      document: {
+        ...documentFixture,
+        published_document_id: 'published-doc-1',
+        public_path: '/share/published-doc',
+      },
+      publishState: {
+        status: 'live',
+        isUnpublishing: false,
+        publicUrl: `${marketingHost}/share/published-doc`,
+      },
       onCopyPublishedLink,
       onUnpublish,
     });
@@ -208,10 +211,17 @@ describe('ShareButton integration', () => {
     const onUnpublish = vi.fn();
 
     renderShareButton({
-      canEdit: false,
-      canManageAccess: false,
-      isPublished: true,
-      publishedPath: '/share/published-doc',
+      document: {
+        ...documentFixture,
+        published_document_id: 'published-doc-1',
+        public_path: '/share/published-doc',
+      },
+      permissions: { canEdit: false, canManageAccess: false },
+      publishState: {
+        status: 'live',
+        isUnpublishing: false,
+        publicUrl: `${marketingHost}/share/published-doc`,
+      },
       onCopyPublishedLink,
       onUnpublish,
     });
@@ -586,7 +596,7 @@ describe('ShareButton integration', () => {
 
   it('shows collaborators to a viewer without manage access', async () => {
     renderShareButton({
-      canManageAccess: false,
+      permissions: { canEdit: true, canManageAccess: false },
       document: {
         ...documentFixture,
         access: {

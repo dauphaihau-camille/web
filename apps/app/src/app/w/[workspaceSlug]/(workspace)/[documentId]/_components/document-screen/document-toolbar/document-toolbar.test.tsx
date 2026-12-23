@@ -6,12 +6,6 @@ import { renderWithProviders } from '@shared/test/render';
 
 import { DocumentToolbar } from './document-toolbar';
 
-vi.mock('./collaborator-avatar-group', () => ({
-  CollaboratorAvatarGroup: () => (
-    <div data-testid="collaborator-avatar-group" />
-  ),
-}));
-
 vi.mock('./doc-operations/doc-operations', () => ({
   DocOperations: () => <div data-testid="doc-operations" />,
 }));
@@ -64,21 +58,18 @@ function renderDocumentToolbar(
   return renderWithProviders(
     <DocumentToolbar
       archiveCurrentDocument={vi.fn()}
-      canManageAccess
-      canEdit
+      archiveState="idle"
       copyLink={vi.fn()}
       copyPublishedLink={vi.fn()}
       document={documentFixture}
       duplicateDocument={vi.fn()}
+      duplicateState="idle"
+      favoriteState="idle"
       favoriteStatus={{ is_favorite: false }}
-      isArchiving={false}
-      isDuplicating={false}
-      isFavoriting={false}
-      isPublishing={false}
-      isUnpublishing={false}
+      permissions={{ canEdit: true, canManageAccess: true }}
       publishCurrentDocument={vi.fn()}
+      publishState={{ status: 'draft', isPublishing: false }}
       restoreCurrentDocument={vi.fn()}
-      showCollaborators={false}
       toggleFavorite={vi.fn()}
       unpublishCurrentDocument={vi.fn()}
       updatedAt={documentFixture.updated_at}
@@ -89,15 +80,15 @@ function renderDocumentToolbar(
 }
 
 describe('DocumentToolbar', () => {
-  it('hides collaborators when active collaboration is below the display threshold', () => {
+  it('renders without collaborators when no collaborators slot is provided', () => {
     renderDocumentToolbar();
 
     expect(screen.queryByTestId('collaborator-avatar-group')).not.toBeInTheDocument();
   });
 
-  it('shows collaborators when active collaboration reaches the display threshold', () => {
+  it('renders the provided collaborators slot', () => {
     renderDocumentToolbar({
-      showCollaborators: true,
+      collaborators: <div data-testid="collaborator-avatar-group" />,
     });
 
     expect(screen.getByTestId('collaborator-avatar-group')).toBeInTheDocument();

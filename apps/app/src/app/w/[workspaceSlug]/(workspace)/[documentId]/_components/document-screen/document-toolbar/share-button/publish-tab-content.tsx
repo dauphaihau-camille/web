@@ -3,40 +3,31 @@ import { PublishDraftState } from './publish-draft-state';
 import { PublishLiveState } from './publish-live-state';
 import type { PublishTabContentProps } from './types';
 
-type PublishTabContentViewProps = PublishTabContentProps & {
-  copyPublishedLinkShortcut: string;
-};
-
 export function PublishTabContent({
-  canEdit,
-  isArchived,
-  isPublished,
-  isPublishing,
-  isRestoring,
-  isUnpublishing,
-  publicUrl,
+  copyPublishedLinkShortcut,
+  permissions,
+  publishState,
   onCopyPublishedLink,
   onPublish,
   onRestore,
   onUnpublish,
-  copyPublishedLinkShortcut,
-}: PublishTabContentViewProps) {
-  if (isArchived) {
+}: PublishTabContentProps) {
+  if (publishState.status === 'archived') {
     return (
       <PublishArchivedState
-        canEdit={canEdit}
-        isRestoring={isRestoring}
+        canEdit={permissions.canEdit}
+        isRestoring={publishState.isRestoring}
         onRestore={onRestore}
       />
     );
   }
 
-  if (isPublished) {
+  if (publishState.status === 'live') {
     return (
       <PublishLiveState
-        publicUrl={publicUrl}
-        canEdit={canEdit}
-        isUnpublishing={isUnpublishing}
+        publicUrl={publishState.publicUrl}
+        canEdit={permissions.canEdit}
+        isUnpublishing={publishState.isUnpublishing}
         onCopyPublishedLink={onCopyPublishedLink}
         onUnpublish={onUnpublish}
         copyPublishedLinkShortcut={copyPublishedLinkShortcut}
@@ -46,8 +37,8 @@ export function PublishTabContent({
 
   return (
     <PublishDraftState
-      isPublishing={isPublishing}
-      canEdit={canEdit}
+      isPublishing={publishState.isPublishing}
+      canEdit={permissions.canEdit}
       onPublish={onPublish}
     />
   );

@@ -1,15 +1,11 @@
 import type { Document } from '@/domains/document';
 
+import type { DocumentToolbarPermissions, PublishState } from '../types';
+
 export type ShareButtonProps = {
-  canManageAccess: boolean;
-  canEdit: boolean;
   document: Document;
-  isArchived: boolean;
-  isPublished: boolean;
-  isPublishing: boolean;
-  isRestoring: boolean;
-  isUnpublishing: boolean;
-  publishedPath?: string;
+  permissions: DocumentToolbarPermissions;
+  publishState: PublishState;
   triggerClassName?: string;
   workspaceSlug: string;
   onCopyLink: () => void | Promise<void>;
@@ -20,18 +16,12 @@ export type ShareButtonProps = {
   onUnpublish: () => void;
 };
 
-export type PublishTabContentProps = Pick<
-  ShareButtonProps,
-  | 'isArchived'
-  | 'canEdit'
-  | 'isPublished'
-  | 'isPublishing'
-  | 'isRestoring'
-  | 'isUnpublishing'
-  | 'onCopyPublishedLink'
-  | 'onPublish'
-  | 'onRestore'
-  | 'onUnpublish'
-> & {
-  publicUrl: string;
+export type PublishTabContentProps = {
+  copyPublishedLinkShortcut: string;
+  permissions: DocumentToolbarPermissions;
+  publishState: PublishState;
+  onCopyPublishedLink: () => void | Promise<void>;
+  onPublish: () => void;
+  onRestore: () => void;
+  onUnpublish: () => void;
 };
