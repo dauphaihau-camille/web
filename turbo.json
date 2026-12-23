@@ -3,17 +3,23 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": [
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_API_VERSION",
+        "NEXT_PUBLIC_APP_HOST"
+      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": []
     },
-    "lint": {
+    // The `//#` prefix targets a script in the root package.json, not a workspace package.
+    "//#lint": {
       "outputs": []
     },
-    "test": {
-      "outputs": ["coverage/**"]
+    "//#test": {
+      "outputs": []
     }
   }
 }
