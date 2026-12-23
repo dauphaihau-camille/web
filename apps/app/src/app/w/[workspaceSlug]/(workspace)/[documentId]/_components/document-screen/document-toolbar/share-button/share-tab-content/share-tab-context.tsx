@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 
 import type { useShareTab } from '../_hooks/use-share-tab';
 
@@ -25,7 +25,7 @@ export function ShareTabProvider({
 }
 
 export function useShareTabContext() {
-  const shareTab = useContext(ShareTabContext);
+  const shareTab = use(ShareTabContext);
 
   if (!shareTab) {
     throw new Error('useShareTabContext must be used within ShareTabProvider');

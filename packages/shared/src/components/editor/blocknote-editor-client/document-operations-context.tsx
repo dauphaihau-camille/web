@@ -2,7 +2,7 @@
 
 import {
   createContext,
-  useContext,
+  use,
   type ReactNode,
 } from 'react';
 
@@ -27,5 +27,5 @@ export function DocumentOperationsProvider({
 }
 
 export function useDocumentOperations() {
-  return useContext(DocumentOperationsContext);
+  return use(DocumentOperationsContext);
 }
