@@ -9,6 +9,13 @@ import type {
   forgotPasswordInputSchema,
   loginInputSchema,
   loginResponseSchema,
+  passkeyDeleteInputSchema,
+  passkeyLoginOptionsApiSchema,
+  passkeyLoginVerifyInputSchema,
+  passkeyRegisterOptionsApiSchema,
+  passkeyRegisterVerifyInputSchema,
+  passkeyRenameInputSchema,
+  passkeySchema,
   registerInputSchema,
   resetPasswordInputSchema,
   verifyResetPasswordTokenInputSchema,
@@ -25,3 +32,10 @@ export type RegisterInput = z.infer<typeof registerInputSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordInputSchema>;
 export type VerifyResetPasswordTokenInput = z.infer<typeof verifyResetPasswordTokenInputSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordInputSchema>;
+export type Passkey = z.infer<typeof passkeySchema>;
+export type PasskeyLoginOptions = z.infer<typeof passkeyLoginOptionsApiSchema>;
+export type PasskeyRegisterOptions = z.infer<typeof passkeyRegisterOptionsApiSchema>;
+export type PasskeyLoginVerifyInput = z.infer<typeof passkeyLoginVerifyInputSchema>;
+export type PasskeyRegisterVerifyInput = z.infer<typeof passkeyRegisterVerifyInputSchema>;
+export type PasskeyDeleteInput = z.infer<typeof passkeyDeleteInputSchema>;
+export type PasskeyRenameInput = z.infer<typeof passkeyRenameInputSchema>;

@@ -51,4 +51,7 @@ export const workspaceRoutes = {
   settingsBilling(workspaceSlug: string) {
     return `${WORKSPACE_ROUTE_PREFIX}/${workspaceSlug}/settings/billing`;
   },
+  settingsSecurity(workspaceSlug: string) {
+    return `${WORKSPACE_ROUTE_PREFIX}/${workspaceSlug}/settings/security`;
+  },
 } as const;

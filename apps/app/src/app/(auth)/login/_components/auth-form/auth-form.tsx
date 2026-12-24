@@ -3,9 +3,12 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { KeyRoundIcon } from 'lucide-react';
 
 import LoadingFullPage from '@shared/components/loading-full-page';
+import { LoadingIcon } from '@shared/components/loading-icon';
 import { Button } from '@shared/components/ui/button';
+import { Field, FieldError } from '@/shared/ui/field';
 import { AuthFormShell } from '../../../_components/auth-form-shell';
 
 import { EmailCodeChallengeForm } from './email-code-challenge-form';
@@ -51,6 +54,29 @@ export function AuthForm() {
                 setLoginAuthMethod={setLoginAuthMethod}
               />
             )}
+
+        {auth.passkeyError
+          ? (
+            <Field data-invalid>
+              <FieldError>{auth.passkeyError}</FieldError>
+            </Field>
+          )
+          : null}
+
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full gap-2 font-medium"
+          aria-label="Sign in with a passkey"
+          title="Use Face ID, Touch ID, Windows Hello, or a security key"
+          disabled={auth.passkeyLoginMutation.isPending}
+          onClick={auth.handlePasskeyLogin}
+        >
+          {auth.passkeyLoginMutation.isPending
+            ? <LoadingIcon className="size-4" />
+            : <KeyRoundIcon className="size-4 shrink-0" />}
+          Passkey
+        </Button>
 
         <p className="text-center text-sm text-muted-foreground">
           {authCopy.alternateCtaText}{' '}

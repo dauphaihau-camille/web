@@ -101,3 +101,62 @@ export const loginResponseApiSchema = z.object({
   refreshToken: response.refresh_token,
   user: response.user,
 }));
+
+export const passkeySchema = z.object({
+  id: z.coerce.string(),
+  deviceLabel: z.string().optional(),
+  createdAt: z.string(),
+  lastUsedAt: z.string().optional(),
+});
+
+export const passkeyApiSchema = z.object({
+  id: z.coerce.string(),
+  device_label: z.string().nullable().optional(),
+  created_at: z.string(),
+  last_used_at: z.string().nullable().optional(),
+}).transform((passkey) => ({
+  id: passkey.id,
+  deviceLabel: passkey.device_label ?? undefined,
+  createdAt: passkey.created_at,
+  lastUsedAt: passkey.last_used_at ?? undefined,
+}));
+
+export const passkeyListApiSchema = z.object({
+  passkeys: z.array(passkeyApiSchema),
+});
+
+export const passkeyLoginOptionsApiSchema = z.object({
+  challenge_id: z.coerce.string(),
+  options: z.record(z.string(), z.unknown()),
+}).transform((response) => ({
+  challengeId: response.challenge_id,
+  options: response.options,
+}));
+
+export const passkeyRegisterOptionsApiSchema = z.object({
+  challenge_id: z.coerce.string(),
+  options: z.record(z.string(), z.unknown()),
+}).transform((response) => ({
+  challengeId: response.challenge_id,
+  options: response.options,
+}));
+
+export const passkeyLoginVerifyInputSchema = z.object({
+  challengeId: z.string().min(1),
+  credential: z.record(z.string(), z.unknown()),
+});
+
+export const passkeyRegisterVerifyInputSchema = z.object({
+  challengeId: z.string().min(1),
+  credential: z.record(z.string(), z.unknown()),
+  deviceLabel: z.string().trim().max(100).optional(),
+});
+
+export const passkeyDeleteInputSchema = z.object({
+  id: z.string().min(1),
+});
+
+export const passkeyRenameInputSchema = z.object({
+  id: z.string().min(1),
+  deviceLabel: z.string().trim().min(1).max(100),
+});

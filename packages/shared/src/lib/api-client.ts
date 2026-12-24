@@ -65,6 +65,8 @@ export const apiClient = ky.create({
           request.url.endsWith('/auth/login')
           || request.url.endsWith('/auth/refresh')
           || request.url.endsWith('/auth/email/verify')
+          || request.url.endsWith('/auth/passkey/login/options')
+          || request.url.endsWith('/auth/passkey/login/verify')
         ) {
           return response;
         }

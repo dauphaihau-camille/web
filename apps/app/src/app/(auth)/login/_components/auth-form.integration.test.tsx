@@ -14,6 +14,8 @@ import { AuthForm } from './auth-form/auth-form';
 const authEmailStartUrlPattern = /\/auth\/email\/start\/?$/;
 const authLoginUrlPattern = /\/auth\/login\/?$/;
 const authEmailVerifyUrlPattern = /\/auth\/email\/verify\/?$/;
+const passkeyLoginOptionsUrlPattern = /\/auth\/passkey\/login\/options\/?$/;
+const passkeyLoginVerifyUrlPattern = /\/auth\/passkey\/login\/verify\/?$/;
 const myWorkspacesUrlPattern = /\/me\/workspaces\/?$/;
 const lastActiveWorkspaceUrlPattern = /\/me\/workspaces\/last-active\/?$/;
 
@@ -21,10 +23,18 @@ const {
   useSearchParamsGetMock,
   currentUserQueryOptionsMock,
   navigateAfterLoginMock,
+  startAuthenticationMock,
 } = vi.hoisted(() => ({
   useSearchParamsGetMock: vi.fn<(key: string) => string | null>(),
   currentUserQueryOptionsMock: vi.fn(),
   navigateAfterLoginMock: vi.fn<(path: string) => void>(),
+  startAuthenticationMock: vi.fn(),
+}));
+
+vi.mock('@simplewebauthn/browser', () => ({
+  browserSupportsWebAuthn: () => true,
+  startAuthentication: startAuthenticationMock,
+  startRegistration: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -82,6 +92,7 @@ describe('AuthForm login integration', () => {
     useSearchParamsGetMock.mockImplementation((key) => searchParams.get(key));
     currentUserQueryOptionsMock.mockReset();
     navigateAfterLoginMock.mockReset();
+    startAuthenticationMock.mockReset();
 
     currentUserQueryOptionsMock.mockImplementation(() =>
       queryOptions({
@@ -453,6 +464,190 @@ describe('AuthForm login integration', () => {
 
     expect(screen.getByRole('button', { name: 'Verify code' })).toBeDisabled();
     expect(screen.queryByText('Code must be 6 digits.')).not.toBeInTheDocument();
+  });
+
+  it('logs in with a passkey and redirects to the requested route', async () => {
+    const user = userEvent.setup();
+    let optionsRequestBody: unknown = null;
+    let verifyRequestBody: unknown = null;
+
+    searchParams = new URLSearchParams('redirectTo=/shared/doc-1');
+    startAuthenticationMock.mockResolvedValue({
+      id: 'credential-1',
+      rawId: 'credential-1',
+      response: {},
+      type: 'public-key',
+    });
+
+    mswServer.use(
+      http.post(passkeyLoginOptionsUrlPattern, async ({ request }) => {
+        optionsRequestBody = await request.json();
+
+        return HttpResponse.json({
+          challenge_id: 'passkey-challenge-1',
+          options: {
+            challenge: 'challenge-value',
+            rpId: 'localhost',
+            userVerification: 'preferred',
+          },
+        });
+      }),
+      http.post(passkeyLoginVerifyUrlPattern, async ({ request }) => {
+        verifyRequestBody = await request.json();
+
+        return HttpResponse.json({
+          access_token: 'access-token',
+          refresh_token: 'refresh-token',
+          user: {
+            id: currentUserFixture.id,
+            email: currentUserFixture.email,
+            display_name: currentUserFixture.displayName,
+            status: currentUserFixture.status,
+            session_id: currentUserFixture.sessionId,
+            roles: currentUserFixture.roles,
+            permissions: currentUserFixture.permissions,
+          },
+        });
+      }),
+    );
+
+    renderWithProviders(<AuthForm />);
+
+    await user.click(screen.getByRole('button', { name: 'Sign in with a passkey' }));
+
+    await waitFor(() => {
+      expect(navigateAfterLoginMock).toHaveBeenCalledWith('/shared/doc-1');
+    });
+
+    expect(optionsRequestBody).toEqual({});
+    expect(startAuthenticationMock).toHaveBeenCalledWith({
+      optionsJSON: {
+        challenge: 'challenge-value',
+        rpId: 'localhost',
+        userVerification: 'preferred',
+      },
+    });
+    expect(verifyRequestBody).toEqual({
+      challenge_id: 'passkey-challenge-1',
+      credential: {
+        id: 'credential-1',
+        rawId: 'credential-1',
+        response: {},
+        type: 'public-key',
+      },
+    });
+  });
+
+  it('stays silent when the user cancels the passkey prompt', async () => {
+    const user = userEvent.setup();
+    const cancellation = new Error('The operation was canceled');
+    cancellation.name = 'NotAllowedError';
+    startAuthenticationMock.mockRejectedValue(cancellation);
+
+    mswServer.use(
+      http.post(passkeyLoginOptionsUrlPattern, () =>
+        HttpResponse.json({
+          challenge_id: 'passkey-challenge-1',
+          options: { challenge: 'challenge-value' },
+        })),
+    );
+
+    renderWithProviders(<AuthForm />);
+
+    await user.click(screen.getByRole('button', { name: 'Sign in with a passkey' }));
+
+    await waitFor(() => {
+      expect(startAuthenticationMock).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Sign in with a passkey' })).not.toBeDisabled();
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(navigateAfterLoginMock).not.toHaveBeenCalled();
+  });
+
+  it('shows a friendly error when passkey verification fails', async () => {
+    const user = userEvent.setup();
+
+    startAuthenticationMock.mockResolvedValue({
+      id: 'credential-1',
+      rawId: 'credential-1',
+      response: {},
+      type: 'public-key',
+    });
+
+    mswServer.use(
+      http.post(passkeyLoginOptionsUrlPattern, () =>
+        HttpResponse.json({
+          challenge_id: 'passkey-challenge-1',
+          options: {
+            challenge: 'challenge-value',
+            rpId: 'localhost',
+          },
+        })),
+      http.post(passkeyLoginVerifyUrlPattern, () =>
+        HttpResponse.json(
+          {
+            status_code: 401,
+            code: 'PASSKEY_VERIFICATION_FAILED',
+            message: 'Passkey verification failed.',
+          },
+          {
+            status: 401,
+          },
+        )),
+    );
+
+    renderWithProviders(<AuthForm />);
+
+    await user.click(screen.getByRole('button', { name: 'Sign in with a passkey' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We couldn\'t verify that passkey. Try again, or use another sign-in method.',
+    );
+    expect(navigateAfterLoginMock).not.toHaveBeenCalled();
+  });
+
+  it('shows an expired challenge error when passkey sign-in expires', async () => {
+    const user = userEvent.setup();
+
+    startAuthenticationMock.mockResolvedValue({
+      id: 'credential-1',
+      rawId: 'credential-1',
+      response: {},
+      type: 'public-key',
+    });
+
+    mswServer.use(
+      http.post(passkeyLoginOptionsUrlPattern, () =>
+        HttpResponse.json({
+          challenge_id: 'passkey-challenge-1',
+          options: {
+            challenge: 'challenge-value',
+            rpId: 'localhost',
+          },
+        })),
+      http.post(passkeyLoginVerifyUrlPattern, () =>
+        HttpResponse.json(
+          {
+            status_code: 401,
+            code: 'INVALID_WEBAUTHN_CHALLENGE',
+            message: 'Challenge expired.',
+          },
+          {
+            status: 401,
+          },
+        )),
+    );
+
+    renderWithProviders(<AuthForm />);
+
+    await user.click(screen.getByRole('button', { name: 'Sign in with a passkey' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Passkey sign-in expired. Select Passkey to try again.',
+    );
+    expect(navigateAfterLoginMock).not.toHaveBeenCalled();
   });
 
   it('disables resend behind a countdown after sending the code', async () => {
