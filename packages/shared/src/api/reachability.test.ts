@@ -152,8 +152,22 @@ const COMPONENT_EXCEPTIONS = {
     'Parsed by `documentNavigationNodeSchema` but not asserted by a conformance test yet.',
   DocumentNavigationPageResponseDto:
     'Parsed by `documentNavigationPageSchema` but not asserted by a conformance test yet.',
+  ListPasskeysResponseDto:
+    'Parsed by app-local `passkeyListApiSchema`; no shared conformance assertion yet.',
   PaginatedUserSummaryResponseDto:
     'Admin `/v1/users` list response; that endpoint is not called from this web app.',
+  PasskeyDto:
+    'Parsed by app-local `passkeyApiSchema`; no shared conformance assertion yet.',
+  PasskeyLoginOptionsResponseDto:
+    'Parsed by app-local `passkeyLoginOptionsApiSchema`; no shared conformance assertion yet.',
+  PasskeyLoginVerifyDto:
+    'Validated by app-local `passkeyLoginVerifyInputSchema`; no shared conformance assertion yet.',
+  PasskeyRegistrationOptionsResponseDto:
+    'Parsed by app-local `passkeyRegisterOptionsApiSchema`; no shared conformance assertion yet.',
+  PasskeyRegistrationVerifyDto:
+    'Validated by app-local `passkeyRegisterVerifyInputSchema`; no shared conformance assertion yet.',
+  PasskeyRenameDto:
+    'Validated by app-local `passkeyRenameInputSchema`; no shared conformance assertion yet.',
   TeamspaceDocumentNavigationGroupResponseDto:
     'Parsed by `teamspaceDocumentNavigationSchema` but not asserted by a conformance test yet.',
   UpdateUserDto:
