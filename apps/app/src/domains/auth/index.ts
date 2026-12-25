@@ -5,4 +5,6 @@ export * from './api/auth.schemas';
 export * from './api/auth.types';
 export * from './auth-routes';
 export * from './hooks/use-current-user-query';
+export * from './hooks/use-passkeys-query';
+export * from './lib/passkey-browser';
 export * from './lib/post-login-redirect';

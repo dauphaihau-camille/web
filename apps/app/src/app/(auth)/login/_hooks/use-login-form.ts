@@ -10,9 +10,14 @@ import { getApiError } from '@shared/lib/api-error';
 
 import {
   authRoutes,
+  beginPasskeyLogin,
+  getPasskeyAuthenticationCredential,
+  isPasskeyCancellation,
+  isPasskeySupported,
   login,
   startEmailAuth,
   verifyEmailAuth,
+  verifyPasskeyLogin,
 } from '@/domains/auth';
 import type {
   EmailAuthStartInput,
@@ -56,8 +61,11 @@ export interface UseLoginFormResult {
   handleRequestCode(values: RequestEmailCodeFormValues): void;
   handleResendCode(): void;
   handleVerifyCode(values: VerifyEmailCodeFormValues): void;
+  handlePasskeyLogin(): void;
   isOAuthRedirecting: boolean;
   isVerifyRedirecting: boolean;
+  passkeyError: string | null;
+  passkeyLoginMutation: UseMutationResult<LoginResponse, Error, void>;
   passwordLoginForm: UseFormReturn<PasswordLoginFormValues>;
   passwordLoginMutation: UseMutationResult<LoginResponse, Error, LoginInput>;
   redirectTarget: string;
@@ -71,6 +79,7 @@ export function useLoginForm(): UseLoginFormResult {
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
   const [isVerifyRedirecting, setIsVerifyRedirecting] = useState(false);
   const [isOAuthRedirecting, setIsOAuthRedirecting] = useState(false);
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const { redirectAfterAuth, redirectTarget } = usePostAuthRedirect({
     fallbackAuthPath: 'login',
   });
@@ -149,6 +158,28 @@ export function useLoginForm(): UseLoginFormResult {
     },
   });
 
+  const passkeyLoginMutation = useMutation({
+    mutationFn: async () => {
+      const { challengeId, options } = await beginPasskeyLogin();
+      const credential = await getPasskeyAuthenticationCredential(options);
+
+      return verifyPasskeyLogin({
+        challengeId,
+        credential,
+      });
+    },
+    onSuccess: handleAuthSuccess,
+    onError: (error) => {
+      setIsVerifyRedirecting(false);
+
+      if (isPasskeyCancellation(error)) {
+        return;
+      }
+
+      setPasskeyError(buildPasskeyLoginErrorMessage(error));
+    },
+  });
+
   function handleRequestCode(values: RequestEmailCodeFormValues) {
     emailForm.clearErrors('root');
     startEmailAuthMutation.mutate({
@@ -171,6 +202,17 @@ export function useLoginForm(): UseLoginFormResult {
   function handlePasswordLogin(values: PasswordLoginFormValues) {
     passwordLoginForm.clearErrors('root');
     passwordLoginMutation.mutate(values);
+  }
+
+  function handlePasskeyLogin() {
+    setPasskeyError(null);
+
+    if (!isPasskeySupported()) {
+      setPasskeyError('Passkeys are not supported in this browser.');
+      return;
+    }
+
+    passkeyLoginMutation.mutate();
   }
 
   function handleEditEmail() {
@@ -263,8 +305,11 @@ export function useLoginForm(): UseLoginFormResult {
     handleRequestCode,
     handleResendCode,
     handleVerifyCode,
+    handlePasskeyLogin,
     isVerifyRedirecting,
     isOAuthRedirecting,
+    passkeyError,
+    passkeyLoginMutation,
     passwordLoginForm,
     passwordLoginMutation,
     redirectTarget,
@@ -339,4 +384,43 @@ function buildPasswordLoginErrorMessage(error: unknown) {
   }
 
   return 'Login failed.';
+}
+
+function buildPasskeyLoginErrorMessage(error: unknown) {
+  const apiError = getApiError(error);
+
+  if (apiError?.code === 'RATE_LIMIT_EXCEEDED') {
+    return 'Too many login attempts. Please wait a moment and try again.';
+  }
+
+  if (apiError?.code === 'INVALID_WEBAUTHN_CHALLENGE') {
+    return 'Passkey sign-in expired. Select Passkey to try again.';
+  }
+
+  if (
+    apiError?.code === 'PASSKEY_VERIFICATION_FAILED'
+    || apiError?.code === 'PASSKEY_NOT_FOUND'
+  ) {
+    return 'We couldn\'t verify that passkey. Try again, or use another sign-in method.';
+  }
+
+  if (
+    apiError?.code === 'ACCOUNT_INACTIVE'
+    || apiError?.code === 'USER_INACTIVE'
+    || apiError?.code === 'INACTIVE_USER'
+  ) {
+    return 'This account is inactive.';
+  }
+
+  if (error instanceof HTTPError) {
+    if (error.response.status === 429) {
+      return 'Too many login attempts. Please wait a moment and try again.';
+    }
+
+    if (error.response.status === 403) {
+      return 'This account is inactive.';
+    }
+  }
+
+  return 'Passkey sign-in failed. Please try again.';
 }

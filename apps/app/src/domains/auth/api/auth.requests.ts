@@ -9,6 +9,14 @@ import {
   forgotPasswordInputSchema,
   loginInputSchema,
   loginResponseApiSchema,
+  passkeyApiSchema,
+  passkeyDeleteInputSchema,
+  passkeyListApiSchema,
+  passkeyLoginOptionsApiSchema,
+  passkeyLoginVerifyInputSchema,
+  passkeyRegisterOptionsApiSchema,
+  passkeyRegisterVerifyInputSchema,
+  passkeyRenameInputSchema,
   registerInputSchema,
   resetPasswordInputSchema,
   verifyResetPasswordTokenInputSchema,
@@ -21,6 +29,13 @@ import type {
   ForgotPasswordInput,
   LoginInput,
   LoginResponse,
+  Passkey,
+  PasskeyDeleteInput,
+  PasskeyLoginOptions,
+  PasskeyLoginVerifyInput,
+  PasskeyRegisterOptions,
+  PasskeyRegisterVerifyInput,
+  PasskeyRenameInput,
   RegisterInput,
   ResetPasswordInput,
   VerifyResetPasswordTokenInput,
@@ -145,4 +160,77 @@ export async function logout(): Promise<void> {
     keepalive: true,
     method: 'post',
   });
+}
+
+export async function beginPasskeyLogin(): Promise<PasskeyLoginOptions> {
+  const response = await apiPost<unknown, Record<string, never>>(
+    'auth/passkey/login/options',
+    {},
+  );
+
+  return passkeyLoginOptionsApiSchema.parse(response);
+}
+
+export async function verifyPasskeyLogin(
+  body: PasskeyLoginVerifyInput,
+): Promise<LoginResponse> {
+  const payload = passkeyLoginVerifyInputSchema.parse(body);
+  const response = await apiPost<unknown, unknown>('auth/passkey/login/verify', {
+    challenge_id: payload.challengeId,
+    credential: payload.credential,
+  });
+
+  return loginResponseApiSchema.parse(response);
+}
+
+export async function beginPasskeyRegistration(): Promise<PasskeyRegisterOptions> {
+  const response = await apiPost<unknown, Record<string, never>>(
+    'auth/passkeys/register/options',
+    {},
+  );
+
+  return passkeyRegisterOptionsApiSchema.parse(response);
+}
+
+export async function verifyPasskeyRegistration(
+  body: PasskeyRegisterVerifyInput,
+): Promise<Passkey> {
+  const payload = passkeyRegisterVerifyInputSchema.parse(body);
+  const response = await apiPost<unknown, unknown>('auth/passkeys/register/verify', {
+    challenge_id: payload.challengeId,
+    credential: payload.credential,
+    ...(payload.deviceLabel ? { device_label: payload.deviceLabel } : {}),
+  });
+
+  return passkeyApiSchema.parse(response);
+}
+
+export async function listPasskeys(): Promise<Passkey[]> {
+  const response = await apiRequest('auth/passkeys').json<unknown>();
+  const parsed = passkeyListApiSchema.parse(response);
+
+  return parsed.passkeys;
+}
+
+export async function deletePasskey(body: PasskeyDeleteInput): Promise<void> {
+  const payload = passkeyDeleteInputSchema.parse(body);
+
+  await apiRequest(`auth/passkeys/${encodeURIComponent(payload.id)}`, {
+    method: 'delete',
+  });
+}
+
+export async function renamePasskey(body: PasskeyRenameInput): Promise<Passkey> {
+  const payload = passkeyRenameInputSchema.parse(body);
+  const response = await apiRequest(
+    `auth/passkeys/${encodeURIComponent(payload.id)}`,
+    {
+      json: {
+        device_label: payload.deviceLabel,
+      },
+      method: 'patch',
+    },
+  ).json<unknown>();
+
+  return passkeyApiSchema.parse(response);
 }

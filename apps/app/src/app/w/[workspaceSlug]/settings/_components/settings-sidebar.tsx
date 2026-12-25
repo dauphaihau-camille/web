@@ -6,7 +6,9 @@ import {
   ChevronLeftIcon,
   CreditCardIcon,
   Settings2Icon,
+  ShieldCheckIcon,
   UsersIcon,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -27,19 +29,42 @@ import {
 } from '@/shared/ui/sidebar';
 import { workspaceRoutes } from '@/domains/workspace';
 
-const workspaceSettingsItems = [
-  { getHref: workspaceRoutes.settings, icon: Settings2Icon, label: 'General' },
+type SettingsItem = {
+  getHref: (workspaceSlug: string) => string;
+  icon: LucideIcon;
+  label: string;
+  disabled?: boolean;
+  unavailableMessage?: string;
+};
+
+const settingsGroups: { label: string; items: SettingsItem[] }[] = [
   {
-    getHref: workspaceRoutes.settingsMembers,
-    icon: UsersIcon,
-    label: 'Members',
-    disabled: true,
-    unavailableMessage: 'Feature not available',
+    label: 'Account',
+    items: [
+      {
+        getHref: workspaceRoutes.settingsSecurity,
+        icon: ShieldCheckIcon,
+        label: 'Security',
+      },
+    ],
   },
   {
-    getHref: workspaceRoutes.settingsBilling,
-    icon: CreditCardIcon,
-    label: 'Billing',
+    label: 'Workspace',
+    items: [
+      { getHref: workspaceRoutes.settings, icon: Settings2Icon, label: 'General' },
+      {
+        getHref: workspaceRoutes.settingsMembers,
+        icon: UsersIcon,
+        label: 'Members',
+        disabled: true,
+        unavailableMessage: 'Feature not available',
+      },
+      {
+        getHref: workspaceRoutes.settingsBilling,
+        icon: CreditCardIcon,
+        label: 'Billing',
+      },
+    ],
   },
 ];
 
@@ -66,45 +91,47 @@ export function SettingsSidebar({ workspaceSlug }: { workspaceSlug: string }) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {workspaceSettingsItems.map((item) => {
-                const href = item.getHref(workspaceSlug);
-                const button = (
-                  <SidebarMenuButton
-                    render={item.disabled ? undefined : <Link href={href} />}
-                    isActive={!item.disabled && pathname === href}
-                    tooltip={item.label}
-                    disabled={item.disabled}
-                    aria-disabled={item.disabled}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                );
+        {settingsGroups.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const href = item.getHref(workspaceSlug);
+                  const button = (
+                    <SidebarMenuButton
+                      render={item.disabled ? undefined : <Link href={href} />}
+                      isActive={!item.disabled && pathname === href}
+                      tooltip={item.label}
+                      disabled={item.disabled}
+                      aria-disabled={item.disabled}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  );
 
-                return (
-                  <SidebarMenuItem key={item.label}>
-                    {item.disabled
-                      ? (
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={<span className="block">{button}</span>}
-                          />
-                          <TooltipContent>{item.unavailableMessage}</TooltipContent>
-                        </Tooltip>
-                      )
-                      : (
-                        button
-                      )}
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                  return (
+                    <SidebarMenuItem key={item.label}>
+                      {item.disabled
+                        ? (
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={<span className="block">{button}</span>}
+                            />
+                            <TooltipContent>{item.unavailableMessage}</TooltipContent>
+                          </Tooltip>
+                        )
+                        : (
+                          button
+                        )}
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   );
