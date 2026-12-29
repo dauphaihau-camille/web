@@ -112,6 +112,7 @@ describe('AuthForm login alternate flows', () => {
     mswServer.use(
       http.post(authEmailStartUrlPattern, () =>
         HttpResponse.json({
+          method: 'email_code',
           challenge_id: 'challenge-1',
           expires_in_seconds: 600,
         })),

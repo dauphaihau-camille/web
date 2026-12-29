@@ -16,6 +16,8 @@ export type WorkspaceApiFixture = {
 export type LoginApiScenario = {
   startStatus?: number;
   startBody?: Record<string, unknown>;
+  loginStatus?: number;
+  loginBody?: Record<string, unknown>;
   verifyStatus?: number;
   verifyBody?: Record<string, unknown>;
   currentUserStatus?: number;
@@ -44,8 +46,23 @@ export async function mockLoginApi(page: Page, scenario: LoginApiScenario = {}) 
   const {
     startStatus = 200,
     startBody = {
+      method: 'email_code',
       challenge_id: 'challenge-1',
       expires_in_seconds: 600,
+    },
+    loginStatus = 200,
+    loginBody = {
+      access_token: 'access-token',
+      refresh_token: 'refresh-token',
+      user: {
+        id: 'user-1',
+        email: 'member@example.com',
+        display_name: 'Member',
+        status: 'active',
+        session_id: 'session-1',
+        roles: ['member'],
+        permissions: ['workspace:read'],
+      },
     },
     verifyStatus = 200,
     verifyBody = {
@@ -89,6 +106,29 @@ export async function mockLoginApi(page: Page, scenario: LoginApiScenario = {}) 
 
     if (url.pathname.endsWith('/auth/email/start') && request.method() === 'POST') {
       await fulfillJson(route, startStatus, startBody);
+      return;
+    }
+
+    if (url.pathname.endsWith('/auth/login') && request.method() === 'POST') {
+      await fulfillJson(route, loginStatus, loginBody);
+      return;
+    }
+
+    if (url.pathname.endsWith('/auth/passkey/login/options') && request.method() === 'POST') {
+      await fulfillJson(route, 200, {
+        challenge_id: 'passkey-challenge-1',
+        options: {
+          challenge: 'passkey-challenge-value',
+          rpId: '127.0.0.1',
+          timeout: 60000,
+          userVerification: 'preferred',
+        },
+      });
+      return;
+    }
+
+    if (url.pathname.endsWith('/auth/passkey/login/verify') && request.method() === 'POST') {
+      await fulfillJson(route, loginStatus, loginBody);
       return;
     }
 

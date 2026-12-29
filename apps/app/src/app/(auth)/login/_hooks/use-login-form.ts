@@ -29,12 +29,12 @@ import type {
 
 import { usePostAuthRedirect } from '../../_hooks/use-post-auth-redirect';
 import {
+  emailLoginFormSchema,
+  type EmailLoginFormValues,
   passwordLoginFormSchema,
   type PasswordLoginFormValues,
-  requestEmailCodeFormSchema,
-  type RequestEmailCodeFormValues,
-  type VerifyEmailCodeFormValues,
   verifyEmailCodeFormSchema,
+  type VerifyEmailCodeFormValues,
 } from '../_forms/login.scheme';
 
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -43,25 +43,24 @@ const OAUTH_POPUP_WINDOW_NAME = 'camille-oauth';
 const OAUTH_POPUP_WIDTH = 520;
 const OAUTH_POPUP_HEIGHT = 720;
 
-export type LoginAuthMethod = 'email-code' | 'password';
+export type LoginStep = 'email' | 'password' | 'code';
 
 interface EmailChallenge {
   challengeId: string;
   email: string;
-  displayName?: string;
 }
 
 export interface UseLoginFormResult {
   codeForm: UseFormReturn<VerifyEmailCodeFormValues>;
   emailChallenge: EmailChallenge | null;
-  emailForm: UseFormReturn<RequestEmailCodeFormValues>;
+  emailForm: UseFormReturn<EmailLoginFormValues>;
   handleEditEmail(): void;
   handleOAuthSignIn(provider: 'google' | 'github'): void;
   handlePasswordLogin(values: PasswordLoginFormValues): void;
-  handleRequestCode(values: RequestEmailCodeFormValues): void;
+  handlePasskeyLogin(): void;
+  handleRequestCode(values: EmailLoginFormValues): void;
   handleResendCode(): void;
   handleVerifyCode(values: VerifyEmailCodeFormValues): void;
-  handlePasskeyLogin(): void;
   isOAuthRedirecting: boolean;
   isVerifyRedirecting: boolean;
   passkeyError: string | null;
@@ -71,10 +70,12 @@ export interface UseLoginFormResult {
   redirectTarget: string;
   resendCooldownSeconds: number;
   startEmailAuthMutation: UseMutationResult<EmailAuthStartResponse, Error, EmailAuthStartInput>;
+  step: LoginStep;
   verifyEmailAuthMutation: UseMutationResult<LoginResponse, Error, EmailAuthVerifyInput>;
 }
 
 export function useLoginForm(): UseLoginFormResult {
+  const [step, setStep] = useState<LoginStep>('email');
   const [emailChallenge, setEmailChallenge] = useState<EmailChallenge | null>(null);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
   const [isVerifyRedirecting, setIsVerifyRedirecting] = useState(false);
@@ -84,11 +85,10 @@ export function useLoginForm(): UseLoginFormResult {
     fallbackAuthPath: 'login',
   });
 
-  const emailForm = useForm<RequestEmailCodeFormValues>({
-    resolver: zodResolver(requestEmailCodeFormSchema),
+  const emailForm = useForm<EmailLoginFormValues>({
+    resolver: zodResolver(emailLoginFormSchema),
     defaultValues: {
       email: '',
-      displayName: '',
     },
   });
 
@@ -103,7 +103,6 @@ export function useLoginForm(): UseLoginFormResult {
   const passwordLoginForm = useForm<PasswordLoginFormValues>({
     resolver: zodResolver(passwordLoginFormSchema),
     defaultValues: {
-      email: '',
       password: '',
     },
   });
@@ -118,21 +117,45 @@ export function useLoginForm(): UseLoginFormResult {
     onSuccess: (result, variables) => {
       emailForm.clearErrors('root');
       codeForm.clearErrors('root');
+      passwordLoginForm.clearErrors('root');
+
+      if (result.method === 'password') {
+        setEmailChallenge(null);
+        setResendCooldownSeconds(0);
+        codeForm.reset({
+          challengeId: '',
+          code: '',
+        });
+        passwordLoginForm.reset({
+          password: '',
+        });
+        setStep('password');
+        return;
+      }
+
+      setEmailChallenge({
+        challengeId: result.challengeId,
+        email: variables.email,
+      });
       codeForm.reset({
         challengeId: result.challengeId,
         code: '',
       });
-      setEmailChallenge({
-        challengeId: result.challengeId,
-        email: variables.email,
-        displayName: variables.displayName,
+      passwordLoginForm.reset({
+        password: '',
       });
       setResendCooldownSeconds(RESEND_COOLDOWN_SECONDS);
+      setStep('code');
     },
     onError: (error) => {
-      emailForm.setError('root', {
-        message: buildEmailAuthErrorMessage(error, 'start'),
-      });
+      const message = buildEmailAuthErrorMessage(error, 'start');
+
+      if (step === 'code') {
+        codeForm.setError('root', { message });
+        return;
+      }
+
+      emailForm.setError('root', { message });
     },
   });
 
@@ -180,11 +203,12 @@ export function useLoginForm(): UseLoginFormResult {
     },
   });
 
-  function handleRequestCode(values: RequestEmailCodeFormValues) {
+  function handleRequestCode(values: EmailLoginFormValues) {
     emailForm.clearErrors('root');
+    codeForm.clearErrors('root');
+    passwordLoginForm.clearErrors('root');
     startEmailAuthMutation.mutate({
       email: values.email,
-      displayName: values.displayName || undefined,
       intent: 'login',
     });
   }
@@ -194,14 +218,16 @@ export function useLoginForm(): UseLoginFormResult {
     verifyEmailAuthMutation.mutate({
       challengeId: values.challengeId,
       code: values.code,
-      displayName: emailChallenge?.displayName,
       intent: 'login',
     });
   }
 
   function handlePasswordLogin(values: PasswordLoginFormValues) {
     passwordLoginForm.clearErrors('root');
-    passwordLoginMutation.mutate(values);
+    passwordLoginMutation.mutate({
+      email: emailForm.getValues('email'),
+      password: values.password,
+    });
   }
 
   function handlePasskeyLogin() {
@@ -216,22 +242,29 @@ export function useLoginForm(): UseLoginFormResult {
   }
 
   function handleEditEmail() {
+    setStep('email');
     setEmailChallenge(null);
     setResendCooldownSeconds(0);
+    emailForm.clearErrors();
+    codeForm.clearErrors();
     codeForm.reset({
       challengeId: '',
       code: '',
     });
+    passwordLoginForm.clearErrors();
+    passwordLoginForm.reset({
+      password: '',
+    });
   }
 
   function handleResendCode() {
-    if (!emailChallenge) {
+    if (step !== 'code' || !emailChallenge) {
       return;
     }
 
+    codeForm.clearErrors('root');
     startEmailAuthMutation.mutate({
       email: emailChallenge.email,
-      displayName: emailChallenge.displayName,
       intent: 'login',
     });
   }
@@ -302,10 +335,10 @@ export function useLoginForm(): UseLoginFormResult {
     handleEditEmail,
     handleOAuthSignIn,
     handlePasswordLogin,
+    handlePasskeyLogin,
     handleRequestCode,
     handleResendCode,
     handleVerifyCode,
-    handlePasskeyLogin,
     isVerifyRedirecting,
     isOAuthRedirecting,
     passkeyError,
@@ -315,6 +348,7 @@ export function useLoginForm(): UseLoginFormResult {
     redirectTarget,
     resendCooldownSeconds,
     startEmailAuthMutation,
+    step,
     verifyEmailAuthMutation,
   };
 }

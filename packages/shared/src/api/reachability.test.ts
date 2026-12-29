@@ -72,7 +72,8 @@ const REACHABILITY_COVERAGE = [
   'RegisterDto',
   'ResetPasswordDto',
   'StartEmailAuthDto',
-  'StartEmailAuthResponseDto',
+  'StartEmailAuthEmailCodeResponseDto',
+  'StartEmailAuthPasswordResponseDto',
   'UserProfileResponseDto',
   'VerifyEmailAuthDto',
   // documents

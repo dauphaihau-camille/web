@@ -73,18 +73,39 @@ export const emailAuthVerifyInputSchema = z.object({
   displayName: z.string().trim().max(120).optional(),
 });
 
-export const emailAuthStartResponseSchema = z.object({
-  challengeId: z.string(),
-  expiresInSeconds: z.number().int().positive(),
-});
+export const emailAuthStartResponseSchema = z.discriminatedUnion('method', [
+  z.object({
+    method: z.literal('password'),
+  }),
+  z.object({
+    method: z.literal('email_code'),
+    challengeId: z.string(),
+    expiresInSeconds: z.number().int().positive(),
+  }),
+]);
 
-export const emailAuthStartResponseApiSchema = z.object({
-  challenge_id: z.coerce.string(),
-  expires_in_seconds: z.coerce.number().int().positive(),
-}).transform((response) => ({
-  challengeId: response.challenge_id,
-  expiresInSeconds: response.expires_in_seconds,
-}));
+type EmailAuthStartResponseParsed = z.infer<typeof emailAuthStartResponseSchema>;
+
+export const emailAuthStartResponseApiSchema = z.discriminatedUnion('method', [
+  z.object({
+    method: z.literal('password'),
+  }),
+  z.object({
+    method: z.literal('email_code'),
+    challenge_id: z.coerce.string(),
+    expires_in_seconds: z.coerce.number().int().positive(),
+  }),
+]).transform((response): EmailAuthStartResponseParsed => {
+  if (response.method === 'password') {
+    return { method: 'password' };
+  }
+
+  return {
+    method: 'email_code',
+    challengeId: response.challenge_id,
+    expiresInSeconds: response.expires_in_seconds,
+  };
+});
 
 export const loginResponseSchema = z.object({
   accessToken: z.string(),
