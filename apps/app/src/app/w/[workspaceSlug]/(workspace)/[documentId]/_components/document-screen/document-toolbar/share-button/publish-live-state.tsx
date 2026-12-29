@@ -62,10 +62,8 @@ export function PublishLiveState({
             }
           />
           <TooltipContent>
-            <div className="flex flex-col gap-1">
-              <span>Copy published link</span>
-              <Kbd>{copyPublishedLinkShortcut}</Kbd>
-            </div>
+            <span>Copy published link</span>
+            <Kbd>{copyPublishedLinkShortcut}</Kbd>
           </TooltipContent>
         </Tooltip>
       </InputGroup>
