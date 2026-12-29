@@ -199,7 +199,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send login code */
+        /** Start email authentication */
         post: operations["Auth_startEmailAuth"];
         delete?: never;
         options?: never;
@@ -1271,6 +1271,22 @@ export interface components {
             message: string;
             document_ids?: string[];
         };
+        StartEmailAuthPasswordResponseDto: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "password";
+        };
+        StartEmailAuthEmailCodeResponseDto: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "email_code";
+            challenge_id: string;
+            expires_in_seconds: number;
+        };
         RegisterDto: {
             /** @example user@example.com */
             email: string;
@@ -1308,10 +1324,6 @@ export interface components {
             intent?: "login" | "signup";
             /** @example Jane */
             display_name?: string;
-        };
-        StartEmailAuthResponseDto: {
-            challenge_id: string;
-            expires_in_seconds: number;
         };
         VerifyEmailAuthDto: {
             challenge_id: string;
@@ -2702,7 +2714,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StartEmailAuthResponseDto"];
+                    "application/json": components["schemas"]["StartEmailAuthPasswordResponseDto"] | components["schemas"]["StartEmailAuthEmailCodeResponseDto"];
                 };
             };
             /** @description Validation failed */

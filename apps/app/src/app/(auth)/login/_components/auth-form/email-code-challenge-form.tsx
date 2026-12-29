@@ -97,10 +97,6 @@ export function EmailCodeChallengeForm({ auth }: { auth: UseLoginFormResult }) {
               ? `Resend in ${auth.resendCooldownSeconds}s`
               : 'Resend code'}
         </Button>
-
-        <Button type="button" variant="ghost" className="h-11 w-full" onClick={auth.handleEditEmail}>
-          Use a different email
-        </Button>
       </FieldGroup>
     </form>
   );

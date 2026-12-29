@@ -13,17 +13,14 @@ import { Input } from '@shared/components/ui/input';
 import { authRoutes } from '@/domains/auth';
 import { authInputClassName } from '../../../_components/auth-form-styles';
 
-import { AuthProviderButtons } from './auth-provider-buttons';
-import type { LoginAuthMethod, UseLoginFormResult } from '../../_hooks/use-login-form';
+import type { UseLoginFormResult } from '../../_hooks/use-login-form';
 
 export function PasswordLoginForm({
   auth,
   redirectTo,
-  setLoginAuthMethod,
 }: {
   auth: UseLoginFormResult;
   redirectTo?: string | null;
-  setLoginAuthMethod: (method: LoginAuthMethod) => void;
 }) {
   const isLoggingInWithPassword =
     auth.passwordLoginMutation.isPending || auth.passwordLoginForm.formState.isSubmitting;
@@ -31,27 +28,6 @@ export function PasswordLoginForm({
   return (
     <form key="password-login" onSubmit={auth.passwordLoginForm.handleSubmit(auth.handlePasswordLogin)} noValidate>
       <FieldGroup className="gap-4">
-        <Controller
-          name="email"
-          control={auth.passwordLoginForm.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="password-login-email">Email</FieldLabel>
-              <Input
-                {...field}
-                id="password-login-email"
-                type="email"
-                disabled={isLoggingInWithPassword}
-                readOnly={isLoggingInWithPassword}
-                autoComplete="email"
-                aria-invalid={fieldState.invalid}
-                className={`h-11 px-3 ${authInputClassName}`}
-                placeholder="Enter your email address..."
-              />
-              {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
-            </Field>
-          )}
-        />
         <Controller
           name="password"
           control={auth.passwordLoginForm.control}
@@ -92,11 +68,6 @@ export function PasswordLoginForm({
         <Button type="submit" disabled={isLoggingInWithPassword} className="h-11 w-full">
           {auth.passwordLoginMutation.isPending ? <LoadingIcon className="size-4" /> : 'Log in'}
         </Button>
-        <AuthProviderButtons
-          auth={auth}
-          setLoginAuthMethod={setLoginAuthMethod}
-          switchMethod="email-code"
-        />
       </FieldGroup>
     </form>
   );

@@ -22,6 +22,9 @@ type RefreshSessionResponse =
   paths['/v1/auth/refresh']['post']['responses'][200]['content']['application/json'];
 type EmailAuthStartResponse =
   paths['/v1/auth/email/start']['post']['responses'][200]['content']['application/json'];
+type EmailAuthStartResponseOutput =
+  | { method: 'password' }
+  | { method: 'email_code'; challengeId: string; expiresInSeconds: number };
 type EmailAuthVerifyResponse =
   paths['/v1/auth/email/verify']['post']['responses'][200]['content']['application/json'];
 type ResetPasswordResponse =
@@ -44,9 +47,16 @@ describe('auth contract', () => {
     expectTypeOf<ApiSchema<'AuthResponseDto'>>().toExtend<LoginResponseWireInput>();
   });
 
-  it('StartEmailAuthResponseDto fits the email auth start wire input', () => {
-    expectTypeOf<ApiSchema<'StartEmailAuthResponseDto'>>()
+  it('email auth start response DTOs fit the email auth start wire input', () => {
+    expectTypeOf<ApiSchema<'StartEmailAuthPasswordResponseDto'>>()
       .toExtend<EmailAuthStartResponseWireInput>();
+    expectTypeOf<ApiSchema<'StartEmailAuthEmailCodeResponseDto'>>()
+      .toExtend<EmailAuthStartResponseWireInput>();
+  });
+
+  it('email auth start api schema transforms to the camelCase discriminated union', () => {
+    expectTypeOf<z.output<typeof emailAuthStartResponseApiSchema>>()
+      .toEqualTypeOf<EmailAuthStartResponseOutput>();
   });
 
   it('session operations resolve to the auth DTOs', () => {
@@ -60,9 +70,11 @@ describe('auth contract', () => {
     expectTypeOf<RegisterResponse>().toEqualTypeOf<ApiSchema<'AuthResponseDto'>>();
   });
 
-  it('email auth start resolves to StartEmailAuthResponseDto', () => {
-    expectTypeOf<EmailAuthStartResponse>()
-      .toEqualTypeOf<ApiSchema<'StartEmailAuthResponseDto'>>();
+  it('email auth start resolves to the StartEmailAuth response union', () => {
+    expectTypeOf<EmailAuthStartResponse>().toEqualTypeOf<
+      | ApiSchema<'StartEmailAuthPasswordResponseDto'>
+      | ApiSchema<'StartEmailAuthEmailCodeResponseDto'>
+    >();
   });
 
   it('logout resolves to a 204 without a JSON body', () => {
