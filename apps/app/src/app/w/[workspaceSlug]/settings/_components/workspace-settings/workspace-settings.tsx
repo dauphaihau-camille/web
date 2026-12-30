@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { useAppHost } from '@/shared/hooks/use-app-host';
+
 import {
   Field,
   FieldError,
@@ -35,6 +37,7 @@ export function WorkspaceSettings({
   workspace: Workspace;
 }) {
   const workspaceId = workspace.id;
+  const appHost = useAppHost();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -192,9 +195,13 @@ export function WorkspaceSettings({
                 >
                   <div className="w-72 space-y-2">
                     <InputGroup className="h-9">
-                      <InputGroupAddon>
-                        <InputGroupText>localhost:5102/</InputGroupText>
-                      </InputGroupAddon>
+                      {appHost
+                        ? (
+                          <InputGroupAddon>
+                            <InputGroupText>{appHost}/</InputGroupText>
+                          </InputGroupAddon>
+                        )
+                        : null}
                       <InputGroupInput
                         {...field}
                         id="workspace-settings-slug"

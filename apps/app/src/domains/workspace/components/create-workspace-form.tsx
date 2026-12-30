@@ -21,6 +21,7 @@ import {
   InputGroupTextarea,
 } from '@shared/components/ui/input-group';
 import { Input } from '@shared/components/ui/input';
+import { useAppHost } from '@/shared/hooks/use-app-host';
 import {
   createWorkspace,
   suggestWorkspaceDomain,
@@ -48,6 +49,7 @@ export function CreateWorkspaceForm({
 }: CreateWorkspaceFormProps = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const appHost = useAppHost();
   const [isDomainManuallyEdited, setIsDomainManuallyEdited] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
@@ -149,9 +151,13 @@ export function CreateWorkspaceForm({
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="workspace-domain">Domain</FieldLabel>
                 <InputGroup className="h-9">
-                  <InputGroupAddon>
-                    <InputGroupText>localhost:5102/</InputGroupText>
-                  </InputGroupAddon>
+                  {appHost
+                    ? (
+                      <InputGroupAddon>
+                        <InputGroupText>{appHost}/</InputGroupText>
+                      </InputGroupAddon>
+                    )
+                    : null}
                   <InputGroupInput
                     {...field}
                     id="workspace-domain"
